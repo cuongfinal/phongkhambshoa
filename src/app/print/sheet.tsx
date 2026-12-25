@@ -49,3 +49,13 @@ export function Line({ label, children }: { label: string; children: ReactNode }
     </p>
   );
 }
+
+/** Label + free text (may span several lines), regular weight. */
+export function TextLine({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <p className="whitespace-pre-line">
+      <span>{label}: </span>
+      {children}
+    </p>
+  );
+}

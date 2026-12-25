@@ -7,7 +7,7 @@ import { ageFrom, formatDate, GENDER_LABEL, weekdayOf } from "@/lib/format";
 import { getVisit } from "@/lib/queries";
 import { formatVitalsInline } from "@/lib/vitals";
 import { PrintToolbar } from "../../print-toolbar";
-import { Line, SheetFrame, SheetHeader, Signature } from "../../sheet";
+import { Line, SheetFrame, SheetHeader, Signature, TextLine } from "../../sheet";
 
 export const metadata: Metadata = { title: "In đơn thuốc" };
 
@@ -71,14 +71,29 @@ async function Prescription({ params }: { params: Params }) {
             {patient.phone && <Line label="Điện thoại">{patient.phone}</Line>}
             {patient.insuranceNumber && <Line label="Số thẻ BHYT">{patient.insuranceNumber}</Line>}
           </div>
-          {vitalsText && <Line label="Chỉ số">{vitalsText}</Line>}
-          <Line label="Chẩn đoán">
-            {visit.diagnosis || "—"}
-            {visit.icdCode && ` (${visit.icdCode})`}
-          </Line>
         </section>
 
-        <section className="mt-3">
+        <section className="mt-2 space-y-0.5 border-t border-dashed border-black/40 pt-2">
+          {visit.reason && <TextLine label="Lý do khám">{visit.reason}</TextLine>}
+          {visit.examination && <TextLine label="Khám lâm sàng">{visit.examination}</TextLine>}
+          {vitalsText && <TextLine label="Chỉ số">{vitalsText}</TextLine>}
+          {visit.diagnosis || visit.icdCode ? (
+            <Line label="Chẩn đoán">
+              {visit.diagnosis}
+              {visit.icdCode && (visit.diagnosis ? ` (${visit.icdCode})` : visit.icdCode)}
+            </Line>
+          ) : (
+            // Left blank for the doctor to write in by hand.
+            <p className="flex items-end gap-1">
+              <span className="shrink-0">Chẩn đoán:</span>
+              <span className="mb-1 flex-1 border-b border-dotted border-black" aria-hidden />
+            </p>
+          )}
+          {visit.treatment && <TextLine label="Chỉ định / điều trị">{visit.treatment}</TextLine>}
+        </section>
+
+        <section className="mt-3 border-t border-dashed border-black/40 pt-2">
+          <p className="mb-1.5 font-semibold">Thuốc điều trị:</p>
           {visit.prescription.length === 0 ? (
             <p className="italic">(Không kê thuốc)</p>
           ) : (

@@ -1,0 +1,95 @@
+@import "tailwindcss";
+
+/*
+ * Design tokens — derived from the ui-ux-pro-max "medical clinic" design system
+ * (Minimalism & Swiss style), simplified to one teal brand color + neutral slate.
+ */
+@theme {
+  --font-sans: var(--font-be-vietnam), ui-sans-serif, system-ui, sans-serif;
+
+  --color-primary: #0f766e; /* teal-700, 5.5:1 on white */
+  --color-primary-hover: #115e59;
+  --color-primary-soft: #f0fdfa;
+  --color-primary-border: #99f6e4;
+  --color-on-primary: #ffffff;
+
+  --color-background: #f8fafc;
+  --color-surface: #ffffff;
+  --color-foreground: #0f172a;
+  --color-muted: #f1f5f9;
+  --color-muted-foreground: #475569;
+  --color-subtle-foreground: #64748b;
+  --color-border: #e2e8f0;
+  --color-border-strong: #cbd5e1;
+
+  --color-danger: #b91c1c;
+  --color-danger-soft: #fef2f2;
+  --color-warning: #b45309;
+  --color-warning-soft: #fffbeb;
+  --color-success: #15803d;
+  --color-success-soft: #f0fdf4;
+}
+
+html {
+  color-scheme: light;
+}
+
+body {
+  background: var(--color-background);
+  color: var(--color-foreground);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+dialog::backdrop {
+  background: rgb(15 23 42 / 0.45);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+/* Chart series slots — validated categorical palette (dataviz skill, slots 1–2). */
+.viz-root {
+  --series-1: #257de0;
+  --series-2: #f47230;
+}
+
+/* Print sheets (đơn thuốc, giấy hẹn) — A5 portrait. */
+@page {
+  size: A5 portrait;
+  margin: 10mm;
+}
+
+.print-sheet {
+  width: 148mm;
+  min-height: 210mm;
+  padding: 10mm;
+  background: #fff;
+  color: #000;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+@media print {
+  body {
+    background: #fff;
+  }
+  .print-sheet {
+    width: auto;
+    min-height: 0;
+    padding: 0;
+    box-shadow: none !important;
+    border: 0 !important;
+  }
+}

@@ -29,7 +29,7 @@ export function SearchBox({
           defaultValue={defaultValue}
           placeholder={placeholder}
           aria-label={placeholder}
-          className="h-11 w-full rounded-lg border border-border-strong bg-surface pr-3 pl-9 text-[15px] placeholder:text-subtle-foreground focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none"
+          className="h-11 w-full rounded-lg border border-border-strong bg-surface pr-3 pl-9 text-base sm:text-[15px] placeholder:text-subtle-foreground focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none"
         />
       </div>
       <Button type="submit" variant="secondary">

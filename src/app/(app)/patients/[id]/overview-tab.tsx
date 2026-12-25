@@ -125,29 +125,36 @@ export function OverviewTab({
           ) : (
             <ul className="divide-y divide-border">
               {[...pending, ...history].map((f) => (
-                <li key={f.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-3.5">
-                  <div className="w-32 shrink-0">
+                <li key={f.id} className="flex items-start gap-3 px-4 py-3.5 sm:items-center sm:gap-4 sm:px-5">
+                  <div className="w-28 shrink-0 sm:w-32">
                     <p className="font-medium text-foreground">{formatDate(f.scheduledDate)}</p>
                     <p className="text-sm">
                       {f.scheduledTime && <span className="text-muted-foreground">{f.scheduledTime} · </span>}
                       <RelativeDay date={f.scheduledDate} today={today} status={f.status} />
                     </p>
                   </div>
-                  <div className="min-w-0 flex-1">
-                    <FollowUpStatusBadge status={f.status} date={f.scheduledDate} today={today} />
-                    {(f.reason || f.notes) && (
-                      <p className="mt-1 text-sm text-muted-foreground">
-                        {f.reason}
-                        {f.reason && f.notes && " — "}
-                        {f.notes}
-                      </p>
-                    )}
-                  </div>
-                  <div className="flex items-center gap-1">
-                    <FollowUpModalButton initial={f} today={today} className={buttonClass("ghost", "sm", "w-9 px-0")} label="Sửa lịch">
-                      <Pencil className="h-4 w-4" aria-hidden />
-                    </FollowUpModalButton>
-                    <FollowUpActions id={f.id} status={f.status} patientId={id} />
+                  <div className="min-w-0 flex-1 sm:flex sm:items-center sm:gap-4">
+                    <div className="min-w-0 flex-1">
+                      <FollowUpStatusBadge status={f.status} date={f.scheduledDate} today={today} />
+                      {(f.reason || f.notes) && (
+                        <p className="mt-1 text-sm break-words text-muted-foreground">
+                          {f.reason}
+                          {f.reason && f.notes && " — "}
+                          {f.notes}
+                        </p>
+                      )}
+                    </div>
+                    <FollowUpActions
+                      id={f.id}
+                      status={f.status}
+                      patientId={id}
+                      className="mt-2 sm:mt-0 sm:shrink-0"
+                      leading={
+                        <FollowUpModalButton initial={f} today={today} className={buttonClass("ghost", "sm", "w-9 px-0")} label="Sửa lịch">
+                          <Pencil className="h-4 w-4" aria-hidden />
+                        </FollowUpModalButton>
+                      }
+                    />
                   </div>
                 </li>
               ))}

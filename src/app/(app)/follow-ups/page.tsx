@@ -7,7 +7,7 @@ import { FollowUpActions } from "@/components/follow-up-actions";
 import { FollowUpStatusBadge, RelativeDay } from "@/components/follow-up-bits";
 import { FollowUpModalButton } from "@/components/modal-buttons";
 import { SearchBox } from "@/components/search-box";
-import { buttonClass, Card, cn, EmptyState, PageHeader, PageSkeleton } from "@/components/ui";
+import { buttonClass, Card, EmptyState, PageHeader, PageSkeleton, SegmentedNav } from "@/components/ui";
 import { formatDate, todayISO, weekdayOf } from "@/lib/format";
 import { followUpCounts, listFollowUps, listPatientOptions, type FollowUpFilter } from "@/lib/queries";
 
@@ -74,36 +74,17 @@ async function FollowUps({ searchParams }: { searchParams: SearchParams }) {
       />
 
       <div className="mb-4 flex flex-col gap-3">
-        <nav aria-label="Lọc lịch" className="-mx-1 flex gap-1 overflow-x-auto px-1 pb-1">
-          {FILTERS.map((f) => {
-            const active = f.key === filter;
-            const n = countFor[f.key];
-            const href = `/follow-ups?filter=${f.key}${q ? `&q=${encodeURIComponent(q)}` : ""}`;
-            return (
-              <Link
-                key={f.key}
-                href={href}
-                aria-current={active ? "page" : undefined}
-                className={cn(
-                  "inline-flex h-10 shrink-0 items-center gap-2 rounded-lg px-3.5 text-[15px] font-medium transition-colors",
-                  active ? "bg-primary text-on-primary" : "bg-surface text-muted-foreground ring-1 ring-border hover:text-foreground",
-                )}
-              >
-                {f.label}
-                {n !== undefined && n > 0 && (
-                  <span
-                    className={cn(
-                      "rounded-full px-1.5 text-xs tabular-nums",
-                      active ? "bg-white/20" : f.key === "overdue" ? "bg-danger-soft text-danger" : "bg-muted",
-                    )}
-                  >
-                    {n}
-                  </span>
-                )}
-              </Link>
-            );
-          })}
-        </nav>
+        <SegmentedNav
+          label="Lọc lịch"
+          items={FILTERS.map((f) => ({
+            key: f.key,
+            label: f.label,
+            href: `/follow-ups?filter=${f.key}${q ? `&q=${encodeURIComponent(q)}` : ""}`,
+            active: f.key === filter,
+            count: countFor[f.key],
+            countTone: f.key === "overdue" ? "danger" : "neutral",
+          }))}
+        />
         <SearchBox placeholder="Lọc theo tên, SĐT, mã BN" defaultValue={q} hidden={{ filter }} />
       </div>
 
@@ -125,41 +106,48 @@ async function FollowUps({ searchParams }: { searchParams: SearchParams }) {
               </div>
               <ul className="divide-y divide-border">
                 {items.map((f) => (
-                  <li key={f.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-3.5">
-                    <span className="w-12 shrink-0 text-sm font-medium text-muted-foreground tabular-nums">
+                  <li key={f.id} className="flex items-start gap-3 px-4 py-3.5 sm:items-center sm:gap-4 sm:px-5">
+                    <span className="w-12 shrink-0 pt-0.5 text-sm font-medium text-muted-foreground tabular-nums sm:pt-0">
                       {f.scheduledTime ?? "--:--"}
                     </span>
-                    <div className="min-w-0 flex-1">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <Link href={`/patients/${f.patientId}`} className="font-medium text-foreground hover:text-primary">
-                          {f.patientName}
-                        </Link>
-                        <FollowUpStatusBadge status={f.status} date={f.scheduledDate} today={today} />
+                    <div className="min-w-0 flex-1 sm:flex sm:items-center sm:gap-4">
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                          <Link href={`/patients/${f.patientId}`} className="font-medium break-words text-foreground hover:text-primary">
+                            {f.patientName}
+                          </Link>
+                          <FollowUpStatusBadge status={f.status} date={f.scheduledDate} today={today} />
+                        </div>
+                        <p className="text-sm break-words text-muted-foreground">
+                          {f.patientCode}
+                          {f.patientPhone && (
+                            <>
+                              {" · "}
+                              <a href={`tel:${f.patientPhone}`} className="inline-flex items-center gap-1 text-primary hover:underline">
+                                <Phone className="h-3 w-3" aria-hidden />
+                                {f.patientPhone}
+                              </a>
+                            </>
+                          )}
+                          {f.reason && ` · ${f.reason}`}
+                        </p>
                       </div>
-                      <p className="text-sm text-muted-foreground">
-                        {f.patientCode}
-                        {f.patientPhone && (
-                          <>
-                            {" · "}
-                            <a href={`tel:${f.patientPhone}`} className="inline-flex items-center gap-1 text-primary hover:underline">
-                              <Phone className="h-3 w-3" aria-hidden />
-                              {f.patientPhone}
-                            </a>
-                          </>
-                        )}
-                        {f.reason && ` · ${f.reason}`}
-                      </p>
-                    </div>
-                    <div className="flex items-center gap-1">
-                      <FollowUpModalButton
-                        initial={{ ...f }}
-                        today={today}
-                        className={buttonClass("ghost", "sm", "w-9 px-0")}
-                        label="Sửa lịch"
-                      >
-                        <Pencil className="h-4 w-4" aria-hidden />
-                      </FollowUpModalButton>
-                      <FollowUpActions id={f.id} status={f.status} patientId={f.patientId} />
+                      <FollowUpActions
+                        id={f.id}
+                        status={f.status}
+                        patientId={f.patientId}
+                        className="mt-2 sm:mt-0 sm:shrink-0"
+                        leading={
+                          <FollowUpModalButton
+                            initial={{ ...f }}
+                            today={today}
+                            className={buttonClass("ghost", "sm", "w-9 px-0")}
+                            label="Sửa lịch"
+                          >
+                            <Pencil className="h-4 w-4" aria-hidden />
+                          </FollowUpModalButton>
+                        }
+                      />
                     </div>
                   </li>
                 ))}

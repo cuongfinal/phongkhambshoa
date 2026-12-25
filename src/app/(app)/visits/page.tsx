@@ -43,22 +43,25 @@ async function Visits({ searchParams }: { searchParams: SearchParams }) {
         }
       />
 
-      <div className="mb-4 flex flex-wrap items-center gap-2">
-        <Link href={href(addDaysISO(date, -1))} className={buttonClass("secondary", "md", "w-11 px-0")} aria-label="Ngày trước">
-          <ChevronLeft className="h-5 w-5" aria-hidden />
-        </Link>
-        <form className="flex flex-wrap items-center gap-2">
+      {/* Row 1: ‹ date › — Row 2: search + Xem. Stacks on phones, one line on desktop. */}
+      <form className="mb-4 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
+        <div className="flex items-center gap-2">
+          <Link href={href(addDaysISO(date, -1))} className={buttonClass("secondary", "md", "w-11 shrink-0 px-0")} aria-label="Ngày trước">
+            <ChevronLeft className="h-5 w-5" aria-hidden />
+          </Link>
           <label htmlFor="date" className="sr-only">
             Chọn ngày
           </label>
-          <input
-            id="date"
-            name="date"
-            type="date"
-            defaultValue={date}
-            max={today}
-            className="h-11 rounded-lg border border-border-strong bg-surface px-3 text-[15px] focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none"
-          />
+          <input id="date" name="date" type="date" defaultValue={date} max={today} className="h-11 rounded-lg border border-border-strong bg-surface px-3 text-base focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none sm:text-[15px] min-w-0 flex-1 sm:w-44 sm:flex-none" />
+          {date < today ? (
+            <Link href={href(addDaysISO(date, 1))} className={buttonClass("secondary", "md", "w-11 shrink-0 px-0")} aria-label="Ngày sau">
+              <ChevronRight className="h-5 w-5" aria-hidden />
+            </Link>
+          ) : (
+            <span className="w-11 shrink-0" aria-hidden />
+          )}
+        </div>
+        <div className="flex items-center gap-2 sm:flex-1">
           <label htmlFor="q" className="sr-only">
             Lọc theo bệnh nhân
           </label>
@@ -68,23 +71,18 @@ async function Visits({ searchParams }: { searchParams: SearchParams }) {
             type="search"
             defaultValue={q}
             placeholder="Lọc theo tên, SĐT, mã BN"
-            className="h-11 w-56 rounded-lg border border-border-strong bg-surface px-3 text-[15px] placeholder:text-subtle-foreground focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none"
+            className="h-11 rounded-lg border border-border-strong bg-surface px-3 text-base focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none sm:text-[15px] min-w-0 flex-1 placeholder:text-subtle-foreground sm:max-w-xs"
           />
-          <button type="submit" className={buttonClass("secondary")}>
+          <button type="submit" className={buttonClass("secondary", "md", "shrink-0")}>
             Xem
           </button>
-        </form>
-        {date < today && (
-          <Link href={href(addDaysISO(date, 1))} className={buttonClass("secondary", "md", "w-11 px-0")} aria-label="Ngày sau">
-            <ChevronRight className="h-5 w-5" aria-hidden />
-          </Link>
-        )}
-        {date !== today && (
-          <Link href={href(today)} className={buttonClass("ghost")}>
-            Hôm nay
-          </Link>
-        )}
-      </div>
+          {date !== today && (
+            <Link href={href(today)} className={buttonClass("ghost", "md", "shrink-0")}>
+              Hôm nay
+            </Link>
+          )}
+        </div>
+      </form>
 
       <Card>
         {rows.length === 0 ? (
@@ -98,25 +96,35 @@ async function Visits({ searchParams }: { searchParams: SearchParams }) {
             <p className="border-b border-border px-5 py-3 text-sm text-muted-foreground">{rows.length} lượt khám</p>
             <ul className="divide-y divide-border">
               {rows.map((v) => (
-                <li key={v.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-3.5">
-                  <span className="w-12 shrink-0 text-sm text-muted-foreground tabular-nums">{timeFmt.format(v.createdAt)}</span>
+                <li key={v.id} className="flex items-start gap-3 px-4 py-3.5 sm:px-5">
+                  <span className="w-12 shrink-0 pt-0.5 text-sm text-muted-foreground tabular-nums">{timeFmt.format(v.createdAt)}</span>
                   <div className="min-w-0 flex-1">
-                    <Link href={`/patients/${v.patientId}?tab=visits&visit=${v.id}`} className="font-medium text-foreground hover:text-primary">
-                      {v.patientName}
-                    </Link>
-                    <span className="ml-2 text-sm text-muted-foreground">{v.patientCode}</span>
-                    <p className="text-sm text-muted-foreground">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <Link href={`/patients/${v.patientId}?tab=visits&visit=${v.id}`} className="font-medium break-words text-foreground hover:text-primary">
+                          {v.patientName}
+                        </Link>
+                        <span className="ml-2 text-sm whitespace-nowrap text-muted-foreground">{v.patientCode}</span>
+                      </div>
+                      <Link
+                        href={`/print/visits/${v.id}`}
+                        className={buttonClass("ghost", "sm", "-mt-1 -mr-2 shrink-0")}
+                        aria-label={`In đơn thuốc của ${v.patientName}`}
+                      >
+                        <Printer className="h-4 w-4" aria-hidden />
+                        <span className="hidden sm:inline">In đơn</span>
+                      </Link>
+                    </div>
+                    <p className="text-sm break-words text-muted-foreground">
                       {v.icdCode && <span className="font-medium text-primary">{v.icdCode} · </span>}
                       {v.diagnosis || v.reason || "Chưa ghi chẩn đoán"}
                     </p>
-                  </div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    {v.prescriptionCount > 0 && <Badge tone="primary">{v.prescriptionCount} thuốc</Badge>}
-                    {v.nextFollowUpDate && <Badge>Hẹn {formatDate(v.nextFollowUpDate)}</Badge>}
-                    <Link href={`/print/visits/${v.id}`} className={buttonClass("ghost", "sm")} aria-label={`In đơn thuốc của ${v.patientName}`}>
-                      <Printer className="h-4 w-4" aria-hidden />
-                      <span className="hidden sm:inline">In đơn</span>
-                    </Link>
+                    {(v.prescriptionCount > 0 || v.nextFollowUpDate) && (
+                      <div className="mt-1.5 flex flex-wrap gap-1.5">
+                        {v.prescriptionCount > 0 && <Badge tone="primary">{v.prescriptionCount} thuốc</Badge>}
+                        {v.nextFollowUpDate && <Badge>Hẹn {formatDate(v.nextFollowUpDate)}</Badge>}
+                      </div>
+                    )}
                   </div>
                 </li>
               ))}

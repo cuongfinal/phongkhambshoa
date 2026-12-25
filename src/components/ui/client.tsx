@@ -91,12 +91,12 @@ export function Modal({
           if (e.target === ref.current) close();
         }}
         className={cn(
-          "m-auto w-[calc(100%-2rem)] rounded-xl border border-border bg-surface p-0 text-foreground shadow-xl",
+          "m-auto w-[calc(100%-1.5rem)] max-w-[calc(100%-1.5rem)] rounded-xl border border-border bg-surface p-0 text-foreground shadow-xl",
           width,
         )}
       >
         {open && (
-          <div className="flex max-h-[85vh] flex-col">
+          <div className="flex max-h-[85dvh] flex-col">
             <div className="flex items-start justify-between gap-4 border-b border-border px-5 py-4">
               <div>
                 <h2 id={titleId} className="text-lg font-semibold">

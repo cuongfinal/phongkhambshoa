@@ -108,7 +108,7 @@ export function Combobox({
             setOpen(false);
           }
         }}
-        className="block h-11 w-full rounded-lg border border-border-strong bg-surface pr-9 pl-3 text-[15px] placeholder:text-subtle-foreground focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none aria-[invalid=true]:border-danger"
+        className="block h-11 w-full rounded-lg border border-border-strong bg-surface pr-9 pl-3 text-base sm:text-[15px] placeholder:text-subtle-foreground focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none aria-[invalid=true]:border-danger"
       />
       <ChevronsUpDown
         className="pointer-events-none absolute top-1/2 right-3 h-4 w-4 -translate-y-1/2 text-subtle-foreground"

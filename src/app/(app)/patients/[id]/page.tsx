@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { FollowUpModalButton } from "@/components/modal-buttons";
-import { Alert, buttonClass, cn, Initials, LinkButton, PageSkeleton } from "@/components/ui";
+import { Alert, buttonClass, Initials, LinkButton, PageSkeleton, SegmentedNav } from "@/components/ui";
 import { ConfirmAction } from "@/components/ui/client";
 import { deletePatient } from "@/lib/actions";
 import { ageFrom, GENDER_LABEL, todayISO } from "@/lib/format";
@@ -145,27 +145,16 @@ async function PatientDetail({ params, searchParams }: { params: Params; searchP
         </Alert>
       )}
 
-      <nav aria-label="Mục hồ sơ" className="-mb-2 flex gap-1 overflow-x-auto border-b border-border">
-        {TABS.map((t) => {
-          const active = t.key === tab;
-          const n = counts[t.key];
-          return (
-            <Link
-              key={t.key}
-              href={t.key === "overview" ? `/patients/${id}` : `/patients/${id}?tab=${t.key}`}
-              aria-current={active ? "page" : undefined}
-              scroll={false}
-              className={cn(
-                "-mb-px inline-flex h-11 shrink-0 items-center gap-2 border-b-2 px-3 text-[15px] font-medium transition-colors",
-                active ? "border-primary text-primary" : "border-transparent text-muted-foreground hover:text-foreground",
-              )}
-            >
-              {t.label}
-              {n ? <span className="rounded-full bg-muted px-1.5 text-xs text-muted-foreground tabular-nums">{n}</span> : null}
-            </Link>
-          );
-        })}
-      </nav>
+      <SegmentedNav
+        label="Mục hồ sơ"
+        items={TABS.map((t) => ({
+          key: t.key,
+          label: t.label,
+          href: t.key === "overview" ? `/patients/${id}` : `/patients/${id}?tab=${t.key}`,
+          active: t.key === tab,
+          count: counts[t.key],
+        }))}
+      />
 
       {tab === "overview" && (
         <OverviewTab

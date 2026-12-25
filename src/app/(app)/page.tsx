@@ -102,7 +102,7 @@ async function Dashboard() {
           ) : (
             <ul className="divide-y divide-border">
               {upcomingWeek.map((f) => (
-                <li key={f.id} className="flex flex-wrap items-center gap-3 px-5 py-3.5 sm:flex-nowrap">
+                <li key={f.id} className="flex items-start gap-3 px-4 py-3.5 sm:items-center sm:px-5">
                   <div className="w-24 shrink-0">
                     <p className="text-sm font-semibold text-foreground">
                       {relativeDay(f.scheduledDate, today)}
@@ -110,16 +110,26 @@ async function Dashboard() {
                     </p>
                     <p className="text-xs text-muted-foreground">{formatDate(f.scheduledDate)}</p>
                   </div>
-                  <Link href={`/patients/${f.patientId}`} className="group min-w-0 flex-1">
-                    <p className="truncate font-medium text-foreground group-hover:text-primary">{f.patientName}</p>
-                    <p className="truncate text-sm text-muted-foreground">
-                      {f.patientCode}
-                      {f.patientPhone && ` · ${f.patientPhone}`}
-                      {f.reason && ` · ${f.reason}`}
-                    </p>
-                  </Link>
-                  <FollowUpStatusBadge status={f.status} date={f.scheduledDate} today={today} />
-                  <FollowUpActions id={f.id} status={f.status} showDelete={false} patientId={f.patientId} />
+                  <div className="min-w-0 flex-1 sm:flex sm:items-center sm:gap-3">
+                    <Link href={`/patients/${f.patientId}`} className="group block min-w-0 flex-1">
+                      <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                        <span className="font-medium break-words text-foreground group-hover:text-primary">{f.patientName}</span>
+                        <FollowUpStatusBadge status={f.status} date={f.scheduledDate} today={today} />
+                      </span>
+                      <span className="block truncate text-sm text-muted-foreground">
+                        {f.patientCode}
+                        {f.patientPhone && ` · ${f.patientPhone}`}
+                        {f.reason && ` · ${f.reason}`}
+                      </span>
+                    </Link>
+                    <FollowUpActions
+                      id={f.id}
+                      status={f.status}
+                      showDelete={false}
+                      patientId={f.patientId}
+                      className="mt-2 sm:mt-0 sm:shrink-0"
+                    />
+                  </div>
                 </li>
               ))}
             </ul>

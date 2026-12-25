@@ -131,10 +131,68 @@ export function PageHeader({
   );
 }
 
+/* ------------------------------ Segmented nav ----------------------------- */
+
+/**
+ * Pill-style tab bar (links). Wraps instead of scrolling, so focus rings and
+ * borders are never clipped by an overflow container.
+ */
+export function SegmentedNav({
+  label,
+  items,
+}: {
+  label: string;
+  items: Array<{
+    key: string;
+    label: string;
+    href: string;
+    active: boolean;
+    count?: number;
+    countTone?: "neutral" | "danger";
+  }>;
+}) {
+  return (
+    <nav aria-label={label} className="flex">
+      <div className="inline-flex max-w-full flex-wrap gap-1 rounded-xl bg-muted p-1">
+        {items.map((t) => (
+          <Link
+            key={t.key}
+            href={t.href}
+            scroll={false}
+            aria-current={t.active ? "page" : undefined}
+            className={cn(
+              "inline-flex h-10 items-center gap-2 rounded-lg px-3.5 text-[15px] font-medium whitespace-nowrap transition-colors duration-150 focus-visible:outline-offset-0",
+              t.active
+                ? "bg-surface text-primary shadow-sm ring-1 ring-border"
+                : "text-muted-foreground hover:bg-surface/60 hover:text-foreground",
+            )}
+          >
+            {t.label}
+            {t.count ? (
+              <span
+                className={cn(
+                  "min-w-5 rounded-full px-1.5 text-center text-xs tabular-nums",
+                  t.countTone === "danger"
+                    ? "bg-danger-soft text-danger"
+                    : t.active
+                      ? "bg-primary-soft text-primary"
+                      : "bg-surface text-muted-foreground",
+                )}
+              >
+                {t.count}
+              </span>
+            ) : null}
+          </Link>
+        ))}
+      </div>
+    </nav>
+  );
+}
+
 /* --------------------------------- Fields --------------------------------- */
 
 const control =
-  "block w-full rounded-lg border border-border-strong bg-surface px-3 text-[15px] text-foreground placeholder:text-subtle-foreground transition-colors focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 aria-[invalid=true]:border-danger aria-[invalid=true]:ring-danger/20";
+  "block w-full min-w-0 rounded-lg border border-border-strong bg-surface px-3 text-base text-foreground sm:text-[15px] placeholder:text-subtle-foreground transition-colors focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 aria-[invalid=true]:border-danger aria-[invalid=true]:ring-danger/20";
 
 export function Field({
   label,
@@ -154,7 +212,7 @@ export function Field({
   children: ReactNode;
 }) {
   return (
-    <div className={cn("space-y-1.5", className)}>
+    <div className={cn("min-w-0 space-y-1.5", className)}>
       <label htmlFor={htmlFor} className="block text-sm font-medium text-foreground">
         {label}
         {required && <span className="ml-0.5 text-danger" aria-hidden>*</span>}

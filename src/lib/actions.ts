@@ -1,6 +1,6 @@
 "use server";
 
-import { and, eq, inArray } from "drizzle-orm";
+import { and, eq, inArray, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { db } from "@/db";
@@ -15,11 +15,15 @@ import {
   type PrescriptionItem,
 } from "@/db/schema";
 import { checkCredentials, createSession, destroySession, requireSession } from "./auth";
-import { normalizeSearch, todayISO } from "./format";
+import { medicineDisplayName, normalizeSearch, todayISO } from "./format";
 import {
+  fieldErrors,
   followUpSchema,
+  formValues,
   invalid,
   medicineSchema,
+  NEW_MED_PREFIX,
+  newMedicineInput,
   patientMedicationSchema,
   patientSchema,
   hasAnyVital,
@@ -143,14 +147,68 @@ export async function deleteMedicine(id: number): Promise<FormState> {
 
 export async function assignMedication(_prev: FormState, formData: FormData): Promise<FormState> {
   await requireSession();
-  const parsed = patientMedicationSchema.safeParse(Object.fromEntries(formData));
-  if (!parsed.success) return invalid(parsed.error, formData);
+  const creating = formData.get("newMedicine") === "1";
+  const raw = Object.fromEntries(formData);
+  // When the medicine is created inline there is no id yet: validate the rest with a placeholder.
+  const parsed = patientMedicationSchema.safeParse(creating ? { ...raw, medicineId: "1" } : raw);
+  const newMed = creating ? medicineSchema.safeParse(newMedicineInput(formData)) : null;
 
-  const status = parsed.data.endDate && parsed.data.endDate < todayISO() ? "da_ngung" : "dang_dung";
-  await db.insert(patientMedications).values({ ...parsed.data, status });
+  if (!parsed.success || (newMed && !newMed.success)) {
+    const errors = parsed.success ? {} : fieldErrors(parsed.error);
+    if (newMed && !newMed.success) {
+      for (const [k, msg] of Object.entries(fieldErrors(newMed.error))) errors[NEW_MED_PREFIX + k] = msg;
+    }
+    return {
+      ok: false,
+      message: "Vui lòng kiểm tra lại các trường được đánh dấu.",
+      errors,
+      values: formValues(formData),
+    };
+  }
+
+  const data = parsed.data;
+  const status = data.endDate && data.endDate < todayISO() ? "da_ngung" : "dang_dung";
+  let createdName: string | null = null;
+
+  await db.transaction(async (tx) => {
+    let medicineId = data.medicineId;
+    if (newMed?.success) {
+      const m = newMed.data;
+      // Reuse a catalog entry with the same name + strength instead of creating a duplicate.
+      const [existing] = await tx
+        .select({ id: medicines.id })
+        .from(medicines)
+        .where(
+          and(
+            sql`lower(${medicines.name}) = lower(${m.name})`,
+            m.strength
+              ? sql`lower(coalesce(${medicines.strength}, '')) = lower(${m.strength})`
+              : sql`coalesce(${medicines.strength}, '') = ''`,
+          ),
+        )
+        .limit(1);
+      if (existing) {
+        medicineId = existing.id;
+        await tx.update(medicines).set({ isActive: true }).where(eq(medicines.id, existing.id));
+      } else {
+        const [row] = await tx
+          .insert(medicines)
+          .values({ ...m, searchText: medicineSearchText(m) })
+          .returning({ id: medicines.id });
+        medicineId = row.id;
+        createdName = medicineDisplayName(m);
+      }
+    }
+    await tx.insert(patientMedications).values({ ...data, medicineId, status });
+  });
 
   revalidatePath("/", "layout");
-  return { ok: true, message: "Đã thêm thuốc cho bệnh nhân." };
+  return {
+    ok: true,
+    message: createdName
+      ? `Đã thêm “${createdName}” vào danh mục và kê cho bệnh nhân.`
+      : "Đã thêm thuốc cho bệnh nhân.",
+  };
 }
 
 export async function updateMedication(

@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, ChevronsUpDown } from "lucide-react";
+import { Check, ChevronsUpDown, Plus } from "lucide-react";
 import { useId, useMemo, useRef, useState } from "react";
 import { normalizeSearch } from "@/lib/format";
 import { cn } from "./ui";
@@ -18,6 +18,8 @@ export function Combobox({
   invalid,
   describedBy,
   onChange,
+  onCreate,
+  createLabel = (q) => `Thêm “${q}”`,
 }: {
   id: string;
   name: string;
@@ -28,6 +30,9 @@ export function Combobox({
   invalid?: boolean;
   describedBy?: string;
   onChange?: (option: ComboOption | null) => void;
+  /** When set, a last row offers to create a new entry from the typed text. */
+  onCreate?: (query: string) => void;
+  createLabel?: (query: string) => string;
 }) {
   const [selected, setSelected] = useState<ComboOption | null>(
     () => options.find((o) => o.id === defaultValue) ?? null,
@@ -48,6 +53,18 @@ export function Combobox({
     return (showAll ? index : index.filter((x) => x.key.includes(term))).slice(0, 50).map((x) => x.o);
   }, [index, query, selected]);
 
+  // Offer "create" unless the typed text already matches an option's label exactly.
+  const trimmed = query.trim();
+  const canCreate =
+    !!onCreate && !!trimmed && !selected && !options.some((o) => normalizeSearch(o.label) === normalizeSearch(trimmed));
+  const total = filtered.length + (canCreate ? 1 : 0);
+  const createIndex = canCreate ? filtered.length : -1;
+
+  const create = () => {
+    setOpen(false);
+    onCreate?.(trimmed);
+  };
+
   const choose = (o: ComboOption) => {
     setSelected(o);
     setQuery(o.label);
@@ -67,7 +84,9 @@ export function Combobox({
         aria-expanded={open}
         aria-controls={listId}
         aria-autocomplete="list"
-        aria-activedescendant={open && filtered[active] ? `${listId}-${filtered[active].id}` : undefined}
+        aria-activedescendant={
+          !open ? undefined : active === createIndex ? `${listId}-create` : filtered[active] ? `${listId}-${filtered[active].id}` : undefined
+        }
         aria-invalid={invalid || undefined}
         aria-describedby={describedBy}
         autoComplete="off"
@@ -91,7 +110,7 @@ export function Combobox({
           if (e.key === "ArrowDown") {
             e.preventDefault();
             setOpen(true);
-            const next = Math.min(active + 1, filtered.length - 1);
+            const next = Math.min(active + 1, total - 1);
             setActive(next);
             scrollTo(next);
           } else if (e.key === "ArrowUp") {
@@ -101,7 +120,8 @@ export function Combobox({
             scrollTo(next);
           } else if (e.key === "Enter" && open) {
             e.preventDefault();
-            if (filtered[active]) choose(filtered[active]);
+            if (active === createIndex) create();
+            else if (filtered[active]) choose(filtered[active]);
           } else if (e.key === "Escape" && open) {
             e.stopPropagation();
             e.preventDefault();
@@ -121,7 +141,7 @@ export function Combobox({
           role="listbox"
           className="absolute z-10 mt-1 max-h-64 w-full overflow-y-auto rounded-lg border border-border bg-surface py-1 shadow-lg"
         >
-          {filtered.length === 0 ? (
+          {filtered.length === 0 && !canCreate ? (
             <li className="px-3 py-2.5 text-sm text-muted-foreground">{emptyText}</li>
           ) : (
             filtered.map((o, i) => (
@@ -147,6 +167,26 @@ export function Combobox({
                 {selected?.id === o.id && <Check className="h-4 w-4 text-primary" aria-hidden />}
               </li>
             ))
+          )}
+          {canCreate && (
+            <li
+              id={`${listId}-create`}
+              role="option"
+              aria-selected={false}
+              onMouseDown={(e) => {
+                e.preventDefault();
+                create();
+              }}
+              onMouseEnter={() => setActive(createIndex)}
+              className={cn(
+                "flex cursor-pointer items-center gap-2 px-3 py-2.5 text-[15px] font-medium text-primary",
+                filtered.length > 0 && "border-t border-border",
+                active === createIndex && "bg-primary-soft",
+              )}
+            >
+              <Plus className="h-4 w-4 shrink-0" aria-hidden />
+              <span className="min-w-0 truncate">{createLabel(trimmed)}</span>
+            </li>
           )}
         </ul>
       )}

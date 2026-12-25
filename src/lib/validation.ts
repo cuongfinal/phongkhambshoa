@@ -53,6 +53,20 @@ export const medicineSchema = z.object({
   usageNotes: optionalText,
 });
 
+/** Fields of a medicine created inline from the prescribe form (prefixed `newMed_`). */
+export const NEW_MED_PREFIX = "newMed_";
+export function newMedicineInput(formData: FormData) {
+  const pick = (k: string) => String(formData.get(NEW_MED_PREFIX + k) ?? "");
+  return {
+    name: pick("name"),
+    activeIngredient: pick("activeIngredient"),
+    strength: pick("strength"),
+    dosageForm: pick("dosageForm"),
+    unit: pick("unit"),
+    usageNotes: "",
+  };
+}
+
 export const patientMedicationSchema = z
   .object({
     patientId: id,
